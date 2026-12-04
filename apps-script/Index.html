@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--field:#24304b;--paper:#fffdf6;--ink:#1c202b;--muted:#6a6f7e;--line:#e4dfd1;--on:#f4f1e8;--onm:#b9c0d4;--red:#d42c43;--ok:#1d7a4e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--on);font:16px/1.55 "Noto Sans Armenian",system-ui,sans-serif;min-height:100vh}
+.mono{font-family:"JetBrains Mono",monospace}
+button,input,textarea,select{font:inherit;font-size:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:clamp(28px,4.4vw,44px);line-height:1.05;font-weight:800}
+.sub{margin:8px 0 0;color:var(--onm)}
+.stats{display:flex;gap:28px}
+.stat b{display:block;font:700 28px/1.1 "JetBrains Mono",monospace;white-space:nowrap}
+.stat span{font-size:13px;color:var(--onm)}
+nav{display:flex;gap:6px;margin-top:24px;border-bottom:1px solid #ffffff22}
+nav button{all:unset;cursor:pointer;color:var(--onm);padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600}
+nav button.on{background:var(--paper);color:var(--ink)}
+main{padding:28px 0 64px}
+.slip{position:relative;background:var(--paper);color:var(--ink);border-radius:4px 4px 0 0;box-shadow:0 18px 40px -18px #0009}
+.slip::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px}
+.add{display:grid;grid-template-columns:1.05fr 1fr;max-width:980px}
+.drop{position:relative;display:grid;place-items:center;min-height:400px;margin:18px;border:2px dashed var(--line);border-radius:10px;cursor:pointer;overflow:hidden;background:#f6f3ea;text-align:center;color:var(--muted)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#efebe0}
+.drop .hint{padding:24px;font-size:15px}
+.drop input{position:absolute;opacity:0;pointer-events:none}
+.fields{padding:26px;border-left:1px dashed var(--line);display:flex;flex-direction:column;gap:14px}
+.fields h2{margin:0;font-size:22px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+label i{color:var(--red);font-style:normal}
+input[type=text],input[type=date],input[type=number],input[type=search],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+#num{font:700 22px/1.2 "JetBrains Mono",monospace}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea{min-height:70px;resize:vertical}
+.warn{font-size:13px;color:var(--red);margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-size:17px}
+.btn:disabled{opacity:.55;cursor:wait}
+.msg{font-size:14px;min-height:1.4em;margin:0}.msg.ok{color:var(--ok)}.msg.err{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.bar input{flex:1 1 260px;max-width:420px}.bar select{width:auto}
+.bar .sum{margin-left:auto;color:var(--onm);font-size:14px}.bar .sum b{color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 18px}
+.card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;cursor:pointer}
+.card .ph{aspect-ratio:4/5;margin:10px 10px 0;background:#efebe0 center/cover no-repeat}
+.card .bd{padding:12px 14px 16px}
+.card .n{font:700 18px/1.2 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.card .m{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-top:4px}
+.card .m b{color:var(--ink);white-space:nowrap}
+.card .who{display:block;font-size:12px;color:var(--muted);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:40px 24px;text-align:center;color:var(--muted);max-width:560px}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.ov{position:fixed;inset:0;background:#050811aa;display:grid;place-items:center;padding:16px;z-index:10}
+.dlg{width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;grid-template-columns:1.2fr 1fr;border-radius:6px}
+.dlg::after{display:none}
+.big{background:#efebe0;display:grid;place-items:center;min-height:320px}
+.big img{max-width:100%;max-height:78vh;display:block}
+.det{padding:24px;display:flex;flex-direction:column;gap:10px}
+.det h3{margin:0;font:700 24px/1.2 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.det dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.det dt{color:var(--muted)}.det dd{margin:0}
+.det a{color:var(--red)}
+[hidden]{display:none!important}
+@media(max-width:760px){.add,.dlg{grid-template-columns:1fr}.fields{border-left:0;border-top:1px dashed var(--line)}.drop{min-height:280px;margin:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>Չեկերի գրանցամատյան</h1><p class="sub">Նկարեք չեկը, գրեք համարը — այն կպահպանվի ու տեսանելի կլինի բոլորին։</p></div>
+    <div class="stats"><div class="stat"><b id="sAll">—</b><span>չեկ ընդամենը</span></div><div class="stat"><b id="sSum">—</b><span>ընդհանուր գումար</span></div></div>
+  </div>
+  <nav><button id="tAdd" class="on">+ Նոր չեկ</button><button id="tList">Չեկերի ցուցակ</button></nav>
+</div></header>
+
+<main class="wrap">
+<section id="vAdd">
+  <form class="slip add" id="form" novalidate>
+    <label class="drop" for="file">
+      <input type="file" id="file" accept="image/*">
+      <span class="hint" id="hint"><b style="color:var(--ink);font-size:18px">📷 Նկարել կամ ընտրել չեկը</b><br>Հեռախոսով կբացվի տեսախցիկը, համակարգչով՝ ֆայլի ընտրությունը։</span>
+      <img id="prev" alt="" hidden>
+    </label>
+    <div class="fields">
+      <h2>Չեկի տվյալներ</h2>
+      <div><label for="num">Չեկի համար <i>*</i></label><input type="text" id="num" autocomplete="off" placeholder="օր.՝ 00012345"><p class="warn" id="dup"></p></div>
+      <div class="row2">
+        <div><label for="date">Ամսաթիվ</label><input type="date" id="date"></div>
+        <div><label for="amt">Գումար, ֏</label><input type="number" id="amt" min="0" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div><label for="memo">Նշում</label><textarea id="memo" placeholder="Խանութ, նպատակ, նախագիծ…"></textarea></div>
+      <div><label for="who">Ձեր անունը <i>*</i></label><input type="text" id="who" placeholder="Անուն Ազգանուն"></div>
+      <button class="btn primary" id="save" type="submit">Պահպանել չեկը</button>
+      <p class="msg" id="msg"></p>
+    </div>
+  </form>
+</section>
+
+<section id="vList" hidden>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Որոնել համարով, նշումով, անունով…">
+    <select id="sort"><option value="new">Նորերը վերևում</option><option value="old">Հները վերևում</option><option value="date">Ըստ չեկի ամսաթվի</option><option value="num">Ըստ համարի</option><option value="amt">Ըստ գումարի</option></select>
+    <button class="btn" id="reload" type="button">↻ Թարմացնել</button>
+    <span class="sum" id="fsum"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+
+<div class="ov" id="ov" hidden>
+  <div class="slip dlg">
+    <div class="big" id="dImg"></div>
+    <div class="det">
+      <div style="display:flex;justify-content:space-between;gap:12px"><h3 id="dNum"></h3><button class="btn" id="dClose" type="button">✕</button></div>
+      <dl id="dInfo"></dl>
+      <a id="dLink" target="_blank" rel="noopener">Բացել լուսանկարը լրիվ չափով ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fDate=s=>{const p=String(s||'').split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:(s||'—')};
+const fAmt=n=>n==null||isNaN(n)?'':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ֏';
+const thumb=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,'');
+let rows=[],loaded=false,img=null;
+
+function show(v){$('#vAdd').hidden=v!=='add';$('#vList').hidden=v!=='list';$('#tAdd').classList.toggle('on',v==='add');$('#tList').classList.toggle('on',v==='list');if(v==='list')load()}
+$('#tAdd').onclick=()=>show('add');$('#tList').onclick=()=>show('list');
+$('#date').value=today();
+try{$('#who').value=localStorage.getItem('chek_who')||''}catch(e){}
+const msg=(t,k)=>{$('#msg').textContent=t||'';$('#msg').className='msg '+(k||'')};
+
+async function shrink(f){
+  const u=URL.createObjectURL(f);const im=new Image();im.src=u;await im.decode();
+  const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');
+  c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  return c.toDataURL('image/jpeg',.85);
+}
+$('#file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;msg('Նկարը պատրաստվում է…');
+  try{img=await shrink(f);$('#prev').src=img;$('#prev').hidden=false;$('#hint').hidden=true;msg('');$('#num').focus()}
+  catch(err){msg('Չհաջողվեց կարդալ նկարը, փորձեք այլ նկար։','err')}
+});
+
+function dupCheck(){const n=norm($('#num').value);const h=n&&rows.find(r=>norm(r.number)===n);$('#dup').textContent=h?`Այս համարով չեկ արդեն կա (${fDate(h.date)}, ${h.name||''})։`:''}
+$('#num').addEventListener('input',dupCheck);
+
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const number=$('#num').value.trim(),name=$('#who').value.trim();
+  if(!img)return msg('Ավելացրեք չեկի լուսանկարը։','err');
+  if(!number)return msg('Գրեք չեկի համարը։','err');
+  if(!name)return msg('Գրեք ձեր անունը։','err');
+  try{localStorage.setItem('chek_who',name)}catch(e){}
+  const b=$('#save');b.disabled=true;msg('Պահպանվում է…');
+  google.script.run
+    .withSuccessHandler(()=>{b.disabled=false;msg(`Չեկ № ${number} պահպանված է։`,'ok');img=null;$('#prev').hidden=true;$('#hint').hidden=false;$('#file').value='';$('#num').value='';$('#amt').value='';$('#memo').value='';$('#dup').textContent='';load()})
+    .withFailureHandler(err=>{b.disabled=false;msg('Չհաջողվեց պահպանել․ '+(err&&err.message||''),'err')})
+    .saveReceipt({number,name,date:$('#date').value,amount:$('#amt').value,note:$('#memo').value,image:img.split(',')[1],mime:'image/jpeg'});
+});
+
+function load(){
+  google.script.run.withSuccessHandler(r=>{rows=r||[];loaded=true;render();dupCheck()})
+    .withFailureHandler(()=>{loaded=true;$('#grid').innerHTML='<div class="empty slip"><b>Չհաջողվեց բեռնել</b>Սեղմեք «Թարմացնել»։</div>'}).getReceipts();
+}
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase();let r=rows.filter(x=>!q||[x.number,x.note,x.name,fDate(x.date)].some(v=>String(v||'').toLowerCase().includes(q)));
+  const s=$('#sort').value;r=[...r];
+  if(s==='old')r.sort((a,b)=>a.ts-b.ts);
+  else if(s==='date')r.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  else if(s==='num')r.sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true}));
+  else if(s==='amt')r.sort((a,b)=>(b.amount??-1)-(a.amount??-1));
+  return r;
+}
+const sum=r=>r.reduce((t,x)=>t+(x.amount||0),0);
+function render(){
+  $('#sAll').textContent=rows.length;$('#sSum').textContent=fAmt(sum(rows))||'0 ֏';
+  const r=filtered(),g=$('#grid');
+  $('#fsum').innerHTML=`Ցուցադրված՝ <b>${r.length}</b> · գումար՝ <b>${esc(fAmt(sum(r))||'0 ֏')}</b>`;
+  if(!loaded){g.innerHTML='<div class="empty slip"><b>Բեռնվում է…</b></div>';return}
+  if(!rows.length){g.innerHTML='<div class="empty slip"><b>Դեռ չեկ չկա</b>Ավելացրեք առաջինը «Նոր չեկ» բաժնում։</div>';return}
+  if(!r.length){g.innerHTML='<div class="empty slip"><b>Ոչինչ չգտնվեց</b></div>';return}
+  g.innerHTML=r.map(x=>`<button class="card slip" type="button" data-id="${esc(x.id)}">
+    <span class="ph" style="background-image:url('${esc(thumb(x.fileId,500))}')"></span>
+    <span class="bd"><span class="n">№ ${esc(x.number)}</span>
+    <span class="m"><span>${esc(fDate(x.date))}</span><b>${esc(fAmt(x.amount))}</b></span>
+    ${x.note?`<span class="who">${esc(x.note)}</span>`:''}<span class="who">${esc(x.name)} · ${esc(x.created)}</span></span></button>`).join('');
+}
+$('#q').addEventListener('input',render);$('#sort').addEventListener('change',render);$('#reload').onclick=()=>{loaded=false;render();load()};
+$('#grid').addEventListener('click',e=>{
+  const c=e.target.closest('.card');if(!c)return;const x=rows.find(r=>r.id===c.dataset.id);if(!x)return;
+  $('#dImg').innerHTML=`<img src="${esc(thumb(x.fileId,1600))}" alt="">`;
+  $('#dNum').textContent='№ '+x.number;
+  $('#dInfo').innerHTML=[['Ամսաթիվ',fDate(x.date)],['Գումար',fAmt(x.amount)||'—'],['Նշում',x.note||'—'],['Ավելացրել է',x.name||'—'],['Երբ',x.created]].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#dLink').href='https://drive.google.com/file/d/'+encodeURIComponent(x.fileId)+'/view';
+  $('#ov').hidden=false;
+});
+$('#dClose').onclick=()=>$('#ov').hidden=true;
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true});
+render();load();
+}
+</script>
+</body>
+</html>
